@@ -1,0 +1,38 @@
+name: Build iOS IPA (unsigned)
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["mobile/**", ".github/workflows/ios.yml"]
+
+jobs:
+  ipa:
+    runs-on: macos-26
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx expo prebuild --platform ios --no-install
+      - run: pod install
+        working-directory: mobile/ios
+      - name: Build without signing
+        run: |
+          WORKSPACE=$(ls -d ios/*.xcworkspace)
+          xcodebuild -workspace "$WORKSPACE" -scheme "$(basename "$WORKSPACE" .xcworkspace)" \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Package IPA
+        run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/*.app Payload/
+          zip -qr dots-and-boxes-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dots-and-boxes-ipa-${{ github.run_attempt }}
+          path: mobile/dots-and-boxes-unsigned.ipa
+          if-no-files-found: error

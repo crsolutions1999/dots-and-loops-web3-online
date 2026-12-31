@@ -1,0 +1,52 @@
+/* a school notebook: squared paper, blue-black ink, red and blue pens */
+:root { --ink: #1d2a4d; --red: #c9342b; --blue: #2453c9; --rule: #dbe3f3; --mark: #ffd83d; }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font: 500 17px/1.5 Nunito, system-ui, sans-serif; color: var(--ink);
+  background: linear-gradient(var(--rule) 1px, transparent 1px) 0 0 / 24px 24px,
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px) 0 0 / 24px 24px, #fbfdff; }
+main { max-width: 560px; margin: 24px auto; padding: 24px; background: #fff; border: 2px solid var(--ink); border-radius: 6px; box-shadow: 6px 6px 0 var(--ink); }
+@media (max-width: 600px) { main { margin: 0; min-height: 100vh; border: 0; box-shadow: none; padding: 16px; } }
+h1 { font: 400 52px/1.1 "Gochi Hand", cursive; margin: 0 0 8px; text-align: center; }
+h2 { font: 400 28px/1.2 "Gochi Hand", cursive; margin: 0 0 12px; }
+section { padding: 20px 0; border-top: 2px dashed var(--rule); }
+.row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.row > select, .row > input { flex: 1; min-width: 0; }
+button, input, select { font: inherit; font-weight: 700; min-height: 46px; padding: 8px 16px; color: var(--ink); background: #fff; border: 2px solid var(--ink); border-radius: 6px; }
+button { cursor: pointer; }
+button.main { background: var(--ink); color: #fff; }
+button:not(:disabled):hover { box-shadow: 3px 3px 0 var(--mark); }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+p button, main > button { margin-right: 8px; }
+.board { display: grid; aspect-ratio: 1; margin: 16px 0; padding: 4px; }
+.board span { display: flex; align-items: center; justify-content: center; font: 400 clamp(16px, 5vw, 34px) "Gochi Hand", cursive; }
+.board span.dot { background: var(--ink); border-radius: 50%; }
+.board button { min-height: 0; margin: 0; padding: 0; border: 0; border-radius: 4px; background: var(--rule); }
+.board button:not(:disabled):hover { background: var(--mark); box-shadow: none; }
+.board button:disabled { cursor: default; }
+.board button.x { background: var(--red); } .board button.o { background: var(--blue); }
+span.x { color: var(--red); background: #fdecea; } span.o { color: var(--blue); background: #e8eefc; }
+.board button.last { outline: 3px solid var(--mark); animation: blink .7s 3; }
+@keyframes blink { 50% { outline-color: transparent; } }
+/* dropdowns: own arrow everywhere, and a styled list in browsers that allow it */
+select { appearance: none; cursor: pointer; text-transform: capitalize; padding-right: 44px;
+  background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%231d2a4d' stroke-width='2.5'/%3E%3C/svg%3E") no-repeat right 16px center; }
+select:hover { box-shadow: 3px 3px 0 var(--mark); }
+@supports (appearance: base-select) {
+  select, ::picker(select) { appearance: base-select; }
+  select { display: flex; align-items: center; justify-content: space-between; padding-right: 16px; background-image: none; }
+  ::picker(select) { margin-top: 6px; padding: 6px; background: #fff; border: 2px solid var(--ink); border-radius: 8px; box-shadow: 4px 4px 0 var(--ink); }
+  option { min-height: 40px; padding: 8px 12px; border-radius: 4px; }
+  option:hover, option:focus { background: var(--rule); }
+  option:checked { background: var(--ink); color: #fff; }
+}
+
+/* end of game: lies over the page for a few seconds, without blocking clicks */
+.result { position: fixed; inset: 0; z-index: 10; overflow: hidden; pointer-events: none; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; animation: leave .6s 4s forwards; }
+.result b { font-size: min(45vw, 220px); line-height: 1.1; animation: pop .5s ease-out; }
+.result p { margin: 0; padding: 4px 20px; background: #fff; border: 2px solid var(--ink); border-radius: 6px; font: 400 36px "Gochi Hand", cursive; }
+.result i { position: absolute; left: 50%; top: 45%; width: 9px; height: 16px; opacity: 0; animation: burst 1.6s ease-out 2; }
+@keyframes burst { 0% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(720deg); } }
+@keyframes pop { from { transform: scale(0); } }
+@keyframes leave { to { opacity: 0; visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .result i { display: none; } .result b { animation: none; } }
