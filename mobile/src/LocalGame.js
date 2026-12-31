@@ -5,6 +5,7 @@ import Board from "./Board";
 import { computerMove } from "./computer";
 import { useSaveGame } from "./savedGames";
 import { isOver, newGame, play, score } from "./engine";
+import Result from "./Result";
 import { Button, s } from "./ui";
 
 export default function LocalGame({ size, level, saved }) {
@@ -45,9 +46,13 @@ export default function LocalGame({ size, level, saved }) {
     return `Player ${x > o ? "x" : "o"} wins!`;
   }
 
+  // Against the computer: 😞 if you lose, 🎉 if you win. Two players on one phone: 🎉 for the winner.
+  const result = !isOver(game) || x === o ? null : vsComputer ? (x > o ? "win" : "lose") : "win";
+
   return (
     <View style={{ gap: 12 }}>
       <Text style={s.heading}>{message()}</Text>
+      <Result result={result} />
       <Text style={s.text}>x: {x} boxes, o: {o} boxes</Text>
       <Board key={round} size={size} board={game.board} boxes={game.boxes} latest={latest} onLine={onLine} />
       <Button title="New game" plain onPress={restart} />
