@@ -4,6 +4,7 @@ import { Text, View } from "react-native";
 import Board from "./Board";
 import { isOver, score } from "./engine";
 import { useSaveGame } from "./savedGames";
+import Result from "./Result";
 import { Button, s } from "./ui";
 import { useLatestLines } from "./useDrawDelays";
 
@@ -29,10 +30,13 @@ export default function Match({ mode, game, me, connected, waiting, error, onLin
     return game.turn === me ? "Your turn." : "Waiting for the other player.";
   }
 
+  const result = !isOver(game) || mine === theirs ? null : mine > theirs ? "win" : "lose";
+
   return (
     <View style={{ gap: 12 }}>
       <Text style={s.text}>You are <Text style={me === "x" ? s.x : s.o}>{me}</Text></Text>
       <Text style={s.heading}>{message()}</Text>
+      <Result result={result} />
       <Text style={s.text}>x: {x} boxes, o: {o} boxes</Text>
       <Board key={round} size={game.size} board={game.board} boxes={game.boxes} latest={latest} onLine={onLine}
         disabled={!connected || game.turn !== me} />
